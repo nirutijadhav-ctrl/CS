@@ -1,1 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3NF Normalization Visualizer</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+        }
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            border-collapse: collapse;
+            margin: 15px auto;
+            width: 90%;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+        .step-title {
+            font-size: 22px;
+            margin-top: 15px;
+            color: #8e44ad;
+        }
+        .explain {
+            margin: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
 
+<h1>Database Normalization (Up to 3NF)</h1>
+
+<div class="container">
+    <button onclick="showStep(0)">Original Table</button>
+    <button onclick="showStep(1)">1NF</button>
+    <button onclick="showStep(2)">2NF</button>
+    <button onclick="showStep(3)">3NF</button>
+
+    <div id="content"></div>
+</div>
+
+<script>
+
+function showStep(step){
+    let content = document.getElementById("content");
+
+    // Step 0: Unnormalized
+    if(step === 0){
+        content.innerHTML = `
+        <div class="step-title">🔴 Unnormalized Table</div>
+        <table>
+            <tr><th>StudentID</th><th>Name</th><th>Courses</th><th>Instructor</th></tr>
+            <tr><td>1</td><td>Raj</td><td>Math, Science</td><td>Mr A, Mr B</td></tr>
+            <tr><td>2</td><td>Simran</td><td>English</td><td>Ms C</td></tr>
+        </table>
+        <div class="explain">
+        ❌ Problem: Multiple values in one cell (Courses, Instructor)
+        </div>`;
+    }
+
+    // Step 1: 1NF
+    if(step === 1){
+        content.innerHTML = `
+        <div class="step-title">🟡 Step 1: First Normal Form (1NF)</div>
+        <table>
+            <tr><th>StudentID</th><th>Name</th><th>Course</th><th>Instructor</th></tr>
+            <tr><td>1</td><td>Raj</td><td>Math</td><td>Mr A</td></tr>
+            <tr><td>1</td><td>Raj</td><td>Science</td><td>Mr B</td></tr>
+            <tr><td>2</td><td>Simran</td><td>English</td><td>Ms C</td></tr>
+        </table>
+        <div class="explain">
+        ✅ Each cell has atomic values (no multiple values)
+        </div>`;
+    }
+
+    // Step 2: 2NF
+    if(step === 2){
+        content.innerHTML = `
+        <div class="step-title">🟢 Step 2: Second Normal Form (2NF)</div>
+
+        <strong>Student Table</strong>
+        <table>
+            <tr><th>StudentID</th><th>Name</th></tr>
+            <tr><td>1</td><td>Raj</td></tr>
+            <tr><td>2</td><td>Simran</td></tr>
+        </table>
+
+        <strong>Enrollment Table</strong>
+        <table>
+            <tr><th>StudentID</th><th>Course</th><th>Instructor</th></tr>
+            <tr><td>1</td><td>Math</td><td>Mr A</td></tr>
+            <tr><td>1</td><td>Science</td><td>Mr B</td></tr>
+            <tr><td>2</td><td>English</td><td>Ms C</td></tr>
+        </table>
+
+        <div class="explain">
+        ✅ Removed partial dependency (Name depends only on StudentID)
+        </div>`;
+    }
+
+    // Step 3: 3NF
+    if(step === 3){
+        content.innerHTML = `
+        <div class="step-title">🔵 Step 3: Third Normal Form (3NF)</div>
+
+        <strong>Student Table</strong>
+        <table>
+            <tr><th>StudentID</th><th>Name</th></tr>
+            <tr><td>1</td><td>Raj</td></tr>
+            <tr><td>2</td><td>Simran</td></tr>
+        </table>
+
+        <strong>Course Table</strong>
+        <table>
+            <tr><th>Course</th><th>Instructor</th></tr>
+            <tr><td>Math</td><td>Mr A</td></tr>
+            <tr><td>Science</td><td>Mr B</td></tr>
+            <tr><td>English</td><td>Ms C</td></tr>
+        </table>
+
+        <strong>Enrollment Table</strong>
+        <table>
+            <tr><th>StudentID</th><th>Course</th></tr>
+            <tr><td>1</td><td>Math</td></tr>
+            <tr><td>1</td><td>Science</td></tr>
+            <tr><td>2</td><td>English</td></tr>
+        </table>
+
+        <div class="explain">
+        ✅ Removed transitive dependency (Instructor depends on Course, not Student)
+        </div>`;
+    }
+}
+
+</script>
+
+</body>
+</html>
